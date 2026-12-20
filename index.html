@@ -301,11 +301,11 @@ function showUserLogin(){hideAll();document.getElementById('userLoginView').clas
 function showRegister(){hideAll();document.getElementById('registerView').classList.remove('hidden');}
 function togglePass(id,btn){const el=document.getElementById(id);const show=el.type==='password';el.type=show?'text':'password';btn.textContent=show?'Sembunyi':'Lihat';}
 const loadingAudio=new Audio('loading.mp3');
-loadingAudio.loop=false;loadingAudio.preload='auto';loadingAudio.volume=0.6;
+loadingAudio.loop=false;loadingAudio.preload='auto';loadingAudio.volume=0.5;
 function playLoadingSound(){loadingAudio.currentTime=0;loadingAudio.play().catch(()=>{console.log('File loading.mp3 belum ada');});}
 function stopLoadingSound(){loadingAudio.pause();loadingAudio.currentTime=0;}
 const backsoundAudio=new Audio('backsound.mp3');
-backsoundAudio.loop=true;backsoundAudio.preload='auto';backsoundAudio.volume=0.3;
+backsoundAudio.loop=true;backsoundAudio.preload='auto';backsoundAudio.volume=0.5;
 let backsoundMuted=false;
 function playBacksound(){if(backsoundMuted) return;backsoundAudio.currentTime=0;backsoundAudio.play().catch(()=>{console.log('File backsound.mp3 belum ada');});}
 function stopBacksound(){backsoundAudio.pause();backsoundAudio.currentTime=0;}
