@@ -297,8 +297,9 @@ function showMenu(){hideAll();document.getElementById('menuView').classList.remo
 function showUserLogin(){hideAll();document.getElementById('userLoginView').classList.remove('hidden');}
 function showRegister(){hideAll();document.getElementById('registerView').classList.remove('hidden');}
 function togglePass(id,btn){const el=document.getElementById(id);const show=el.type==='password';el.type=show?'text':'password';btn.textContent=show?'Sembunyi':'Lihat';}
+/* ===== SUARA LOADING - FILE DI LUAR, SEJAJAR index.html ===== */
 const loadingAudio=new Audio('loading.mp3');
-loadingAudio.loop=true;loadingAudio.preload='auto';loadingAudio.volume=0.5;
+loadingAudio.loop=false;loadingAudio.preload='auto';loadingAudio.volume=0.6;
 function playLoadingSound(){loadingAudio.currentTime=0;loadingAudio.play().catch(()=>{console.log('File loading.mp3 belum ada');});}
 function stopLoadingSound(){loadingAudio.pause();loadingAudio.currentTime=0;}
 function showLoading(text,percent){const ov=document.getElementById('loadingOverlay');ov.classList.remove('hidden');if(text) document.getElementById('loadingText').textContent=text;document.getElementById('loadingBar').style.width=percent+'%';document.getElementById('loadingPercent').textContent=percent+'%';}
@@ -306,11 +307,16 @@ function hideLoading(){document.getElementById('loadingOverlay').classList.add('
 function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
 async function preloadAll(){
 playLoadingSound();
-showLoading('Memuat 100 soal...',10);await sleep(250);loadSoal();
-showLoading('Memuat akun pemain...',35);await sleep(250);loadUsers();
-showLoading('Menyiapkan akun owner bhann...',60);await sleep(250);await ensureOwnerAccount();
-showLoading('Memuat leaderboard & profile...',85);await sleep(250);getLeaderboard();
-showLoading('Selesai! Masuk ke lobby...',100);await sleep(400);
+// Loading ngikutin durasi lagu, biar kedengeran full
+// Kalau lagu gagal kebaca, default 12 detik
+let durasi = loadingAudio.duration;
+if(!durasi || isNaN(durasi) || durasi < 5){ durasi = 12; }
+let totalMs = Math.max(12000, durasi * 1000);
+showLoading('Memuat 100 soal...',10);loadSoal();await sleep(totalMs*0.25);
+showLoading('Memuat akun pemain...',35);loadUsers();await sleep(totalMs*0.25);
+showLoading('Menyiapkan akun owner bhann...',60);await ensureOwnerAccount();await sleep(totalMs*0.25);
+showLoading('Memuat leaderboard & profile...',85);getLeaderboard();await sleep(totalMs*0.20);
+showLoading('Selesai! Masuk ke lobby...',100);await sleep(600);
 stopLoadingSound();hideLoading();
 }
 async function doUserLogin(){const nama=document.getElementById('loginName').value.trim().toLowerCase();const pass=document.getElementById('loginPass').value;const msg=document.getElementById('userLoginMsg');if(!validName(nama)){msg.textContent='❌ Nama 3-20 karakter, huruf/angka/_ tanpa spasi!';msg.className='feedback no';return;}if(!pass||pass.length<6){msg.textContent='❌ Password min 6 karakter!';msg.className='feedback no';return;}if(!users[nama]){msg.textContent='❌ Akun tidak ditemukan. Daftar dulu!';msg.className='feedback no';return;}const h=await hashPass(pass);if(users[nama].password!==h&&users[nama].password!==pass){msg.textContent='❌ Password salah!';msg.className='feedback no';return;}if(users[nama].password===pass){users[nama].password=h;saveUsers();}msg.textContent='✅ Login berhasil! Memuat game...';msg.className='feedback ok';await preloadAll();currentUser=nama;saveCurrent();syncState();showLobby();}
